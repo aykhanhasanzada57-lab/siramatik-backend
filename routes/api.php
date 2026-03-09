@@ -37,7 +37,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/provider/me/schedules', [ProviderController::class, 'updateSchedule']);
         Route::get('/provider/me/daily-schedule', [ProviderController::class, 'getDailySchedule']);
         Route::post('/provider/me/daily-schedule', [ProviderController::class, 'updateDailySchedule']);
+        
         Route::post('/provider/me/settings', [ProviderController::class, 'updateSettings']);
+
 
         // Retrieve current authenticated user
         Route::get('/user', function (Request $request) {
