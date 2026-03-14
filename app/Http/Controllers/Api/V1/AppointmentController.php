@@ -48,10 +48,13 @@ class AppointmentController extends Controller
     public function store(StoreAppointmentRequest $request): JsonResponse
     {
         try {
+            $isAdmin = auth('sanctum')->check();
+
             // Service handles the heavy lifting (validation of rules, concurrency check)
             $appointment = $this->appointmentService->bookAppointment(
                 $request->input('provider_slug'),
-                $request->validated()
+                $request->validated(),
+                $isAdmin
             );
 
             return response()->json([
@@ -60,7 +63,7 @@ class AppointmentController extends Controller
                 'data' => [
                     'id' => $appointment->id,
                     'customer_name' => $appointment->customer_name,
-                    'booking_date' => $appointment->booking_date->format('Y-m-d'),
+                    'booking_date' => \Carbon\Carbon::parse($appointment->booking_date)->format('Y-m-d'),
                     'start_time' => $appointment->start_time
                 ]
             ], 201);
@@ -71,6 +74,33 @@ class AppointmentController extends Controller
                 'success' => false,
                 'message' => $e->getMessage()
             ], 422); // Use 422 for Unprocessable Entity (business rule violation)
+        }
+    }
+
+    /**
+     * Remove the specified appointment from storage.
+     */
+    public function destroy($id): JsonResponse
+    {
+        try {
+            $deleted = $this->appointmentRepo->deleteAppointment($id);
+
+            if (!$deleted) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Rezervasiya tapılmadı və ya artıq silinib.'
+                ], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Rezervasiya uğurla silindi.'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Xəta baş verdi: ' . $e->getMessage()
+            ], 500);
         }
     }
 }

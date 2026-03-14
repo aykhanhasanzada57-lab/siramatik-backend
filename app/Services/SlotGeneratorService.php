@@ -54,7 +54,10 @@ class SlotGeneratorService
             $slotStart = $currentTime->copy();
             $slotEnd = $currentTime->copy()->addMinutes($interval);
 
-            $isPast = $isToday && $slotStart->lt($now);
+            // A slot is "past" if the current time is beyond the "must arrive by" time
+            // (e.g., if you must arrive 20 mins early, a 11:35 slot is past at 11:15)
+            $mustArriveBy = $slotStart->copy()->subMinutes($earlyArrivalMinutes);
+            $isPast = $isToday && ($slotStart->lt($now) || $now->gt($mustArriveBy));
             $isInBreak = false;
 
             // 1. Break Check

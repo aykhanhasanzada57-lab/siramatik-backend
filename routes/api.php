@@ -29,6 +29,7 @@ Route::prefix('v1')->group(function () {
     // Admin protected routes
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/appointments', [AppointmentController::class, 'index']); // For admin view
+        Route::delete('/appointments/{id}', [AppointmentController::class, 'destroy']);
         Route::post('/logout', [AuthController::class, 'logout']);
 
         // Settings & Schedule Management

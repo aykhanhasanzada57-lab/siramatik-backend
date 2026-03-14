@@ -26,10 +26,11 @@ class AppointmentService
      *
      * @param string $providerSlug
      * @param array $data (customer_name, customer_phone, date, time)
+     * @param bool $isAdmin
      * @return Appointment
      * @throws Exception
      */
-    public function bookAppointment(string $providerSlug, array $data): Appointment
+    public function bookAppointment(string $providerSlug, array $data, bool $isAdmin = false): Appointment
     {
         $provider = $this->providerRepo->findBySlug($providerSlug);
 
@@ -49,7 +50,16 @@ class AppointmentService
             throw new Exception("Cannot book more than {$maxAdvanceDays} days in advance.");
         }
 
-        // 3. Calculate slot end time based on schedule interval
+        // 3. Dynamic Early Arrival Check (Skip for Admin)
+        $earlyArrivalMinutes = $settings ? (int) $settings->early_arrival_minutes : 20;
+        $appointmentTime = Carbon::parse($data['date'] . ' ' . $data['time']);
+        $mustArriveBy = $appointmentTime->copy()->subMinutes($earlyArrivalMinutes);
+
+        if (!$isAdmin && $appointmentTime->isToday() && now()->gt($mustArriveBy)) {
+            throw new Exception("Bu növbə üçün çox gecdir. Qaydaya görə {$earlyArrivalMinutes} dəqiqə əvvəl məkanda olmalısınız.");
+        }
+
+        // 4. Calculate slot end time based on schedule interval
         $startTime = Carbon::parse($data['date'] . ' ' . $data['time']);
         $endTime = $startTime->copy()->addMinutes($schedule->slot_interval);
 

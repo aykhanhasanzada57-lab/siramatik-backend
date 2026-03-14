@@ -11,4 +11,8 @@ interface AppointmentRepositoryInterface
     public function getProviderAppointments(string $providerId);
 
     public function isSlotAvailable(string $providerId, string $date, string $startTime, string $endTime): bool;
+
+    public function deleteAppointment(string $id): bool;
+
+    public function archiveAndCleanup(string $providerId): void;
 }
